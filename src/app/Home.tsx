@@ -12,13 +12,45 @@ const cueLabels: Record<CueName, string> = {
 }
 
 interface Props {
-  presets: Preset[]
+  builtins: Preset[]
+  userPresets: Preset[]
   settings: Settings
   onSettings: (patch: Partial<Settings>) => void
   onStart: (preset: Preset) => void
+  onEdit: (preset: Preset) => void
+  onDuplicate: (preset: Preset) => void
+  onNew: () => void
 }
 
-export function Home({ presets, settings, onSettings, onStart }: Props) {
+function PresetList(props: {
+  presets: Preset[]
+  onStart: (p: Preset) => void
+  secondary: { label: string; onClick: (p: Preset) => void }
+}) {
+  return (
+    <ul className="preset-list">
+      {props.presets.map((p) => {
+        const { fixedMs, openHolds } = estimateDuration(p)
+        return (
+          <li key={p.id} className="preset">
+            <div className="info">
+              <div className="name">{p.name}</div>
+              <div className="duration">{formatEstimate(fixedMs, openHolds)}</div>
+            </div>
+            <button onClick={() => props.secondary.onClick(p)} aria-label={`${props.secondary.label} ${p.name}`}>
+              {props.secondary.label}
+            </button>
+            <button className="primary" onClick={() => props.onStart(p)}>
+              Start
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+export function Home({ builtins, userPresets, settings, onSettings, onStart, onEdit, onDuplicate, onNew }: Props) {
   const sound = settings.sound
   const setSound = (patch: Partial<SoundSettings>) => onSettings({ sound: { ...sound, ...patch } })
   const preview = (cue: CueName) => {
@@ -29,22 +61,21 @@ export function Home({ presets, settings, onSettings, onStart }: Props) {
     <main className="home">
       <h1>Breathing</h1>
       <p className="subtitle">Pick a pattern and follow the circle.</p>
-      <ul className="preset-list">
-        {presets.map((p) => {
-          const { fixedMs, openHolds } = estimateDuration(p)
-          return (
-            <li key={p.id} className="preset">
-              <div className="info">
-                <div className="name">{p.name}</div>
-                <div className="duration">{formatEstimate(fixedMs, openHolds)}</div>
-              </div>
-              <button className="primary" onClick={() => onStart(p)}>
-                Start
-              </button>
-            </li>
-          )
-        })}
-      </ul>
+      <div className="list-head">
+        <h2>Your presets</h2>
+        <button onClick={onNew}>New preset</button>
+      </div>
+      {userPresets.length > 0 ? (
+        <PresetList presets={userPresets} onStart={onStart} secondary={{ label: 'Edit', onClick: onEdit }} />
+      ) : (
+        <p className="empty">None yet. Make a new one, or copy a built-in below to change it.</p>
+      )}
+
+      <div className="list-head">
+        <h2>Built-in</h2>
+      </div>
+      <PresetList presets={builtins} onStart={onStart} secondary={{ label: 'Copy', onClick: onDuplicate }} />
+
       <div className="settings-row">
         <span>Indicator</span>
         <div className="segmented" role="group" aria-label="Indicator style">

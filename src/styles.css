@@ -488,3 +488,213 @@ button.primary {
     transition: none;
   }
 }
+
+/* ---------- Home lists ---------- */
+.list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 28px 0 10px;
+}
+.list-head h2 {
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0;
+}
+.empty {
+  color: var(--muted);
+  margin: 0;
+}
+.preset button {
+  flex-shrink: 0;
+}
+
+/* ---------- Editor ---------- */
+.editor {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 16px 64px;
+}
+.editor-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+.editor-total {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.field-label {
+  font-size: 0.85em;
+  color: var(--muted);
+}
+.field input,
+.editor select,
+.section-name {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45em 0.7em;
+  min-width: 0;
+}
+.field input:focus,
+.editor select:focus,
+.section-name:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.name-field input {
+  font-size: 1.15em;
+}
+.number-field .field-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.number-field input {
+  width: 5.5em;
+}
+.number-field.invalid input {
+  border-color: var(--exhale);
+}
+.suffix {
+  color: var(--muted);
+}
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin: 14px 0;
+}
+.section-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  margin: 20px 0;
+}
+.section-name {
+  flex: 1;
+  font-weight: 600;
+}
+.steps-caption {
+  color: var(--muted);
+  margin: 8px 0;
+}
+.steps,
+.cycle-phases {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.step-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+}
+.cycle-phases {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 3px solid var(--track);
+}
+.cycle-phases > li + li {
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.card-head select {
+  font-weight: 600;
+}
+.item-actions {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.item-actions button {
+  padding: 0.25em 0.6em;
+  min-width: 2.2em;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:disabled:hover {
+  border-color: var(--border);
+}
+.segmented.small button {
+  padding: 0.35em 0.8em;
+}
+.segmented button:disabled[aria-pressed='true'] {
+  opacity: 1;
+}
+.phase-editor .field-row {
+  margin: 10px 0 4px;
+}
+.ramp {
+  margin-top: 8px;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.check input {
+  accent-color: var(--accent);
+}
+.ramp-preview {
+  color: var(--muted);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+button.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-top: 6px;
+  color: var(--accent);
+  font-size: 0.9em;
+}
+.editor-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.editor-issues {
+  color: var(--exhale);
+  margin: 20px 0 0;
+  padding-left: 1.2em;
+}
+.editor-delete {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+button.danger {
+  color: var(--exhale);
+  border-color: var(--exhale);
+}
