@@ -16,10 +16,13 @@ export interface HistoryEntry {
 const isEntry = (e: unknown): e is HistoryEntry =>
   typeof e === 'object' && e !== null && typeof (e as HistoryEntry).startedAt === 'number' && Array.isArray((e as HistoryEntry).holds)
 
+// Kept oldest first (imported sessions may interleave with existing ones), so the cap drops the oldest.
+const byStart = (a: HistoryEntry, b: HistoryEntry) => a.startedAt - b.startedAt
+
 /** Past sessions on this device, oldest first; capped so storage can't grow forever. */
 export function useHistory() {
-  const { items, put, remove } = useStoredList('breathing:history', isEntry, 2000)
-  return { entries: items, record: put, remove }
+  const { items, put, putMany, remove } = useStoredList('breathing:history', isEntry, { max: 2000, order: byStart })
+  return { entries: items, record: put, importMany: putMany, remove }
 }
 
 /** Hold times from the most recent session of each preset that had any. */

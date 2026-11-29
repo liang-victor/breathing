@@ -10,6 +10,6 @@ export function newPresetId() {
 
 /** The user's own presets, saved on this device (ADR 2). */
 export function useUserPresets() {
-  const { items, put, remove } = useStoredList('breathing:presets', isPreset)
-  return { presets: items, save: put, remove }
+  const { items, put, putMany, remove } = useStoredList('breathing:presets', isPreset)
+  return { presets: items, save: put, saveMany: putMany, remove }
 }

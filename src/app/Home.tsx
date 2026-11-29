@@ -4,6 +4,7 @@ import { estimateDuration } from '../engine/estimate'
 import { formatClock, formatEstimate } from './display'
 import type { Settings, SoundSettings } from './settings'
 import { cuePlayer, type CueName } from '../audio/cues'
+import { DataTransfer } from '../transfer/DataTransfer'
 
 const cueLabels: Record<CueName, string> = {
   inhale: 'Breathe in',
@@ -22,6 +23,8 @@ interface Props {
   onDuplicate: (preset: Preset) => void
   onNew: () => void
   onHistory: () => void
+  onExport: () => void
+  onImport: (text: string) => string
   /** Hold times from each preset's most recent session. */
   lastHolds: Map<string, HoldLogEntry[]>
 }
@@ -60,7 +63,7 @@ function PresetList(props: {
 }
 
 export function Home(props: Props) {
-  const { builtins, userPresets, settings, onSettings, onStart, onEdit, onDuplicate, onNew, onHistory, lastHolds } = props
+  const { builtins, userPresets, settings, onSettings, onStart, onEdit, onDuplicate, onNew, onHistory, lastHolds, onExport, onImport } = props
   const sound = settings.sound
   const setSound = (patch: Partial<SoundSettings>) => onSettings({ sound: { ...sound, ...patch } })
   const preview = (cue: CueName) => {
@@ -165,6 +168,8 @@ export function Home(props: Props) {
           </label>
         </div>
       </fieldset>
+
+      <DataTransfer onExport={onExport} onImport={onImport} />
     </main>
   )
 }

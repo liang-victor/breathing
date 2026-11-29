@@ -13,6 +13,8 @@ import { Editor } from './editor/Editor'
 import { newPresetId, useUserPresets } from './presets/store'
 import { History } from './history/History'
 import { lastHoldsByPreset, useHistory } from './history/store'
+import { buildExport, parseExport } from './transfer/exportFile'
+import { downloadText, exportFilename } from './transfer/download'
 
 type Screen =
   | { name: 'home'; pendingSafety?: Preset }
@@ -126,6 +128,21 @@ export function App() {
         onStart={start}
         lastHolds={lastHoldsByPreset(history.entries)}
         onHistory={() => setScreen({ name: 'history' })}
+        onExport={() =>
+          downloadText(exportFilename(), JSON.stringify(buildExport(userPresets.presets, history.entries), null, 2))
+        }
+        onImport={(text) => {
+          const result = parseExport(text)
+          if (!result.ok) return result.error
+          userPresets.saveMany(result.presets)
+          history.importMany(result.history)
+          const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+          const skipped = result.skipped.presets + result.skipped.history
+          return (
+            `Imported ${plural(result.presets.length, 'preset')} and ${plural(result.history.length, 'session')}.` +
+            (skipped > 0 ? ` Skipped ${plural(skipped, 'item')} that couldn't be read.` : '')
+          )
+        }}
         onNew={() => setScreen({ name: 'editor', initial: blankPreset(), isNew: true })}
         onEdit={(p) => setScreen({ name: 'editor', initial: p, isNew: false })}
         onDuplicate={(p) =>
