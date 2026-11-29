@@ -43,7 +43,7 @@ export interface HoldLogEntry {
 
 export type SessionState =
   | { status: 'notStarted' }
-  | { status: 'leadIn'; remaining: number; nextTransitionAt: number | null }
+  | { status: 'leadIn'; paused: boolean; remaining: number; nextTransitionAt: number | null }
   | {
       status: 'running' | 'paused'
       section: SectionView
@@ -122,7 +122,7 @@ export function sessionState(preset: Preset, events: SessionEvent[], now: number
   const ended = events.find((e) => e.type === 'end' && e.at <= now)
   if (active < leadInMs) {
     if (ended) return { status: 'endedEarly', holdLog: [] }
-    return { status: 'leadIn', remaining: leadInMs - active, nextTransitionAt: paused ? null : now + leadInMs - active }
+    return { status: 'leadIn', paused, remaining: leadInMs - active, nextTransitionAt: paused ? null : now + leadInMs - active }
   }
 
   // Walk the timeline in active time, applying user controls in order.

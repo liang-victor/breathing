@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sessionState } from '../engine/session'
 import { estimateDuration } from '../engine/estimate'
-import { lengtheningExhale } from './builtins'
+import { box, builtinPresets, buteyko, fourSevenEight, lengtheningExhale, wimHof } from './builtins'
 
 describe('Lengthening exhale preset', () => {
   // 3 s lead-in, then 15 rounds of 3 breaths: inhale 4 s, exhale 6 s growing 1 s per round to 20 s.
@@ -23,5 +23,33 @@ describe('Lengthening exhale preset', () => {
 
   it('takes 12 min 48 s with no open-ended holds', () => {
     expect(estimateDuration(lengtheningExhale)).toEqual({ fixedMs: 768_000, openHolds: 0 })
+  })
+})
+
+describe('Other built-in presets', () => {
+  it('Box breathing: 10 rounds of 4-4-4-4', () => {
+    expect(estimateDuration(box)).toEqual({ fixedMs: (3 + 10 * 16) * 1000, openHolds: 0 })
+  })
+
+  it('4-7-8: 4 rounds of inhale 4, hold 7, exhale 8', () => {
+    expect(estimateDuration(fourSevenEight)).toEqual({ fixedMs: (3 + 4 * 19) * 1000, openHolds: 0 })
+  })
+
+  it('Wim Hof: 3 rounds of 30 fast breaths, an open retention hold and a 15 s recovery hold', () => {
+    // Each round: 30 × (1.5 + 1.5) s breathing + 15 s recovery.
+    expect(estimateDuration(wimHof)).toEqual({ fixedMs: (3 + 3 * (90 + 15)) * 1000, openHolds: 3 })
+    const retention = sessionState(wimHof, [{ type: 'start', at: 0 }], (3 + 90 + 10) * 1000)
+    expect(retention).toMatchObject({ status: 'running', phase: { kind: 'holdEmpty', remaining: null } })
+  })
+
+  it('Buteyko: control pause, 3 min of slow breathing, control pause', () => {
+    // 26 × (3 + 4) s = 182 s of slow breathing between two open control pauses.
+    expect(estimateDuration(buteyko)).toEqual({ fixedMs: (3 + 182) * 1000, openHolds: 2 })
+  })
+
+  it('lists the built-ins in order, each with a unique id', () => {
+    const ids = builtinPresets.map((p) => p.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(builtinPresets.map((p) => p.name)).toEqual(['Box breathing', '4-7-8', 'Lengthening exhale', 'Wim Hof', 'Buteyko'])
   })
 })

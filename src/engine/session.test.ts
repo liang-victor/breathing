@@ -164,4 +164,10 @@ describe('sessionState', () => {
     const events: SessionEvent[] = [start, { type: 'restartRound', at: 1000 }, { type: 'endHold', at: 2000 }]
     expect(sessionState(p, events, 4000)).toMatchObject({ status: 'running', phase: { kind: 'inhale', elapsed: 1000 } })
   })
+  it('can pause during the lead-in', () => {
+    const p = preset([{ rounds: 1, steps: [one(fixed('inhale', 4))] }], 3)
+    const events: SessionEvent[] = [start, { type: 'pause', at: 1000 }]
+    expect(sessionState(p, events, 5000)).toEqual({ status: 'leadIn', paused: true, remaining: 2000, nextTransitionAt: null })
+    expect(sessionState(p, [start], 1000)).toMatchObject({ status: 'leadIn', paused: false })
+  })
 })
