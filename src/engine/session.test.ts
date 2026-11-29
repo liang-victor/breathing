@@ -167,7 +167,21 @@ describe('sessionState', () => {
   it('can pause during the lead-in', () => {
     const p = preset([{ rounds: 1, steps: [one(fixed('inhale', 4))] }], 3)
     const events: SessionEvent[] = [start, { type: 'pause', at: 1000 }]
-    expect(sessionState(p, events, 5000)).toEqual({ status: 'leadIn', paused: true, remaining: 2000, nextTransitionAt: null })
+    expect(sessionState(p, events, 5000)).toEqual({
+      status: 'leadIn',
+      paused: true,
+      remaining: 2000,
+      nextTransitionAt: null,
+      next: 'inhale',
+    })
     expect(sessionState(p, [start], 1000)).toMatchObject({ status: 'leadIn', paused: false })
+  })
+  it('says which phase comes next, so its cue can be scheduled ahead', () => {
+    const p = preset([{ rounds: 2, steps: [one(fixed('inhale', 4)), one(open('holdEmpty', 60))] }], 3)
+    expect(sessionState(p, [start], 1000)).toMatchObject({ status: 'leadIn', next: 'inhale' })
+    expect(sessionState(p, [start], 4000)).toMatchObject({ phase: { kind: 'inhale' }, next: 'holdEmpty' })
+    expect(sessionState(p, [start], 10_000)).toMatchObject({ phase: { kind: 'holdEmpty' }, next: 'inhale' })
+    // Last phase of the last round: the session ends next.
+    expect(sessionState(p, [start], 3000 + 64_000 + 5000)).toMatchObject({ round: { number: 2 }, next: 'end' })
   })
 })

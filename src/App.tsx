@@ -8,6 +8,7 @@ import { SafetyNotice } from './app/SafetyNotice'
 import { Session } from './app/Session'
 import { Summary } from './app/Summary'
 import { useSettings } from './app/settings'
+import { cuePlayer } from './audio/cues'
 
 type Screen =
   | { name: 'home'; pendingSafety?: Preset }
@@ -18,7 +19,10 @@ export function App() {
   const [settings, updateSettings] = useSettings()
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
 
-  const begin = (preset: Preset) => setScreen({ name: 'session', preset, runId: Date.now() })
+  const begin = (preset: Preset) => {
+    cuePlayer.unlock() // inside the Start tap, so mobile browsers allow sound
+    setScreen({ name: 'session', preset, runId: Date.now() })
+  }
   const start = (preset: Preset) => {
     if (hasFastBreathing(preset) && !settings.safetyNoticeSeen) setScreen({ name: 'home', pendingSafety: preset })
     else begin(preset)

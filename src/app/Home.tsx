@@ -1,7 +1,15 @@
 import type { Preset } from '../engine/preset'
 import { estimateDuration } from '../engine/estimate'
 import { formatEstimate } from './display'
-import type { Settings } from './settings'
+import type { Settings, SoundSettings } from './settings'
+import { cuePlayer, type CueName } from '../audio/cues'
+
+const cueLabels: Record<CueName, string> = {
+  inhale: 'Breathe in',
+  exhale: 'Breathe out',
+  holdStart: 'Hold starts',
+  holdEnd: 'Hold ends',
+}
 
 interface Props {
   presets: Preset[]
@@ -11,6 +19,12 @@ interface Props {
 }
 
 export function Home({ presets, settings, onSettings, onStart }: Props) {
+  const sound = settings.sound
+  const setSound = (patch: Partial<SoundSettings>) => onSettings({ sound: { ...sound, ...patch } })
+  const preview = (cue: CueName) => {
+    cuePlayer.unlock()
+    cuePlayer.play(cue)
+  }
   return (
     <main className="home">
       <h1>Breathing</h1>
@@ -49,6 +63,64 @@ export function Home({ presets, settings, onSettings, onStart }: Props) {
           ))}
         </div>
       </div>
+
+      <fieldset className="sound-settings">
+        <legend>Sound</legend>
+        <div className="settings-row">
+          <div className="segmented" role="group" aria-label="Sound">
+            {[false, true].map((muted) => (
+              <button key={String(muted)} aria-pressed={sound.muted === muted} onClick={() => setSound({ muted })}>
+                {muted ? 'Off' : 'On'}
+              </button>
+            ))}
+          </div>
+          <label className="volume">
+            Volume
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={sound.volume}
+              disabled={sound.muted}
+              onChange={(e) => setSound({ volume: Number(e.target.value) })}
+              onPointerUp={() => preview('inhale')}
+              onKeyUp={() => preview('inhale')}
+            />
+          </label>
+        </div>
+        <div className="cue-toggles">
+          {(Object.keys(cueLabels) as CueName[]).map((cue) => (
+            <label key={cue}>
+              <input
+                type="checkbox"
+                checked={sound.cues[cue]}
+                disabled={sound.muted}
+                onChange={(e) => {
+                  setSound({ cues: { ...sound.cues, [cue]: e.target.checked } })
+                  if (e.target.checked) preview(cue)
+                }}
+              />
+              {cueLabels[cue]}
+            </label>
+          ))}
+          <label>
+            <input
+              type="checkbox"
+              checked={sound.tick}
+              disabled={sound.muted}
+              onChange={(e) => {
+                setSound({ tick: e.target.checked })
+                if (e.target.checked) {
+                  cuePlayer.unlock()
+                  cuePlayer.tick()
+                }
+              }}
+            />
+            Tick each second during holds
+          </label>
+        </div>
+      </fieldset>
     </main>
   )
 }

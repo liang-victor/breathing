@@ -41,9 +41,12 @@ export interface HoldLogEntry {
   endedBy: 'user' | 'safetyCap'
 }
 
+/** The kind of the phase that follows, or 'end' when the session finishes next. */
+export type NextPhase = PhaseKind | 'end'
+
 export type SessionState =
   | { status: 'notStarted' }
-  | { status: 'leadIn'; paused: boolean; remaining: number; nextTransitionAt: number | null }
+  | { status: 'leadIn'; paused: boolean; remaining: number; nextTransitionAt: number | null; next: NextPhase }
   | {
       status: 'running' | 'paused'
       section: SectionView
@@ -56,6 +59,8 @@ export type SessionState =
        * safety cap hits — the user may end it sooner). null while paused.
        */
       nextTransitionAt: number | null
+      /** What follows the current phase. */
+      next: NextPhase
     }
   | { status: 'finished' | 'endedEarly'; holdLog: HoldLogEntry[] }
 
@@ -122,7 +127,13 @@ export function sessionState(preset: Preset, events: SessionEvent[], now: number
   const ended = events.find((e) => e.type === 'end' && e.at <= now)
   if (active < leadInMs) {
     if (ended) return { status: 'endedEarly', holdLog: [] }
-    return { status: 'leadIn', paused, remaining: leadInMs - active, nextTransitionAt: paused ? null : now + leadInMs - active }
+    return {
+      status: 'leadIn',
+      paused,
+      remaining: leadInMs - active,
+      nextTransitionAt: paused ? null : now + leadInMs - active,
+      next: timeline[0]?.kind ?? 'end',
+    }
   }
 
   // Walk the timeline in active time, applying user controls in order.
@@ -173,6 +184,7 @@ export function sessionState(preset: Preset, events: SessionEvent[], now: number
     breath: entry.breath,
     holdLog,
     nextTransitionAt: paused ? null : now + entry.maxMs - elapsed,
+    next: timeline[index + 1]?.kind ?? 'end',
     phase: {
       kind: entry.kind,
       elapsed,

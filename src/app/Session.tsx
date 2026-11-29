@@ -6,6 +6,7 @@ import { Indicator } from './Indicator'
 import type { Settings } from './settings'
 import { useReducedMotion } from './settings'
 import { isPaused, useSession } from './useSession'
+import { useCues } from '../audio/useCues'
 
 interface Props {
   preset: Preset
@@ -17,6 +18,7 @@ const IDLE_MS = 3000
 
 export function Session({ preset, settings, onDone }: Props) {
   const { state, send } = useSession(preset)
+  const { playNow } = useCues(state, settings.sound)
   const reducedMotion = useReducedMotion()
   const paused = isPaused(state)
   const inPhase = state.status === 'running' || state.status === 'paused'
@@ -44,6 +46,24 @@ export function Session({ preset, settings, onDone }: Props) {
   const controlsVisible = !idle || paused
 
   const togglePause = useCallback(() => send(paused ? 'resume' : 'pause'), [paused, send])
+
+  // User-triggered transitions get their cue immediately (timed ones are scheduled by useCues).
+  const endHold = useCallback(() => {
+    if (state.status !== 'running' || state.phase.remaining !== null) return
+    playNow(state.phase.kind, state.next)
+    send('endHold')
+  }, [state, playNow, send])
+  const restartPending = useRef(false)
+  const restartRound = useCallback(() => {
+    restartPending.current = true
+    send('restartRound')
+  }, [send])
+  useEffect(() => {
+    if (restartPending.current && state.status === 'running') {
+      restartPending.current = false
+      playNow(null, state.phase.kind)
+    }
+  }, [state, playNow])
   const end = useCallback(() => {
     if (window.confirm('End this session?')) send('end')
   }, [send])
@@ -54,18 +74,18 @@ export function Session({ preset, settings, onDone }: Props) {
       wake()
       if (e.key === ' ') {
         e.preventDefault()
-        if (openHold && !paused) send('endHold')
+        if (openHold && !paused) endHold()
         else togglePause()
-      } else if (e.key === 'r' || e.key === 'R') send('restartRound')
+      } else if (e.key === 'r' || e.key === 'R') restartRound()
       else if (e.key === 'Escape') end()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [openHold, paused, send, togglePause, end, wake])
+  }, [openHold, paused, endHold, restartRound, togglePause, end, wake])
 
   const onMainTap = () => {
     wake()
-    if (openHold && !paused) send('endHold')
+    if (openHold && !paused) endHold()
   }
 
   const color = inPhase ? phaseColor[state.phase.kind] : 'var(--hold-empty)'
@@ -100,7 +120,7 @@ export function Session({ preset, settings, onDone }: Props) {
 
       <div className="session-controls" aria-hidden={!controlsVisible}>
         <button onClick={togglePause}>{paused ? 'Resume' : 'Pause'}</button>
-        <button onClick={() => send('restartRound')} disabled={!inPhase}>
+        <button onClick={restartRound} disabled={!inPhase}>
           Restart round
         </button>
         <button onClick={end}>End</button>
