@@ -12,7 +12,7 @@ export const lengtheningExhale: Preset = {
       steps: [
         {
           type: 'cycle',
-          repeat: 5,
+          repeat: 3,
           phases: [
             { kind: 'inhale', length: { type: 'fixed', seconds: 4 } },
             { kind: 'exhale', length: { type: 'fixed', seconds: 6, ramp: { perRound: 1, limit: 20 } } },

@@ -4,9 +4,9 @@ import { estimateDuration } from '../engine/estimate'
 import { lengtheningExhale } from './builtins'
 
 describe('Lengthening exhale preset', () => {
-  // 3 s lead-in, then 15 rounds of 5 breaths: inhale 4 s, exhale 6 s growing 1 s per round to 20 s.
-  // Round n lasts 5 × (4 + 5 + n) s.
-  const roundSeconds = (n: number) => 5 * (9 + n)
+  // 3 s lead-in, then 15 rounds of 3 breaths: inhale 4 s, exhale 6 s growing 1 s per round to 20 s.
+  // Round n lasts 3 × (4 + 5 + n) s.
+  const roundSeconds = (n: number) => 3 * (9 + n)
   const exhaleLengthInRound = (round: number) => {
     let roundStart = 3000
     for (let n = 1; n < round; n++) roundStart += roundSeconds(n) * 1000
@@ -21,7 +21,7 @@ describe('Lengthening exhale preset', () => {
     expect(lengtheningExhale.sections[0]!.rounds).toBe(15)
   })
 
-  it('takes about 21 minutes with no open-ended holds', () => {
-    expect(estimateDuration(lengtheningExhale)).toEqual({ fixedMs: 1_278_000, openHolds: 0 })
+  it('takes 12 min 48 s with no open-ended holds', () => {
+    expect(estimateDuration(lengtheningExhale)).toEqual({ fixedMs: 768_000, openHolds: 0 })
   })
 })
