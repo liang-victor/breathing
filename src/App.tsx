@@ -7,7 +7,8 @@ import { Home } from './app/Home'
 import { SafetyNotice } from './app/SafetyNotice'
 import { Session } from './app/Session'
 import { Summary } from './app/Summary'
-import { useSettings } from './app/settings'
+import { useAppearance, useSettings } from './app/settings'
+import { SettingsScreen } from './app/SettingsScreen'
 import { cuePlayer } from './audio/cues'
 import { Editor } from './editor/Editor'
 import { newPresetId, useUserPresets } from './presets/store'
@@ -20,6 +21,7 @@ type Screen =
   | { name: 'home'; pendingSafety?: Preset }
   | { name: 'session'; preset: Preset; runId: number }
   | { name: 'history' }
+  | { name: 'settings' }
   | { name: 'summary'; preset: Preset; holdLog: HoldLogEntry[]; endedEarly: boolean }
   | { name: 'editor'; initial: Preset; isNew: boolean }
 
@@ -41,6 +43,7 @@ const blankPreset = (): Preset => ({
 
 export function App() {
   const [settings, updateSettings] = useSettings()
+  useAppearance(settings)
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
   const userPresets = useUserPresets()
   const history = useHistory()
@@ -83,6 +86,32 @@ export function App() {
   if (screen.name === 'session') {
     return <Session key={screen.runId} preset={screen.preset} settings={settings} onSettings={updateSettings} onDone={finish} />
   }
+  const exportData = () =>
+    downloadText(exportFilename(), JSON.stringify(buildExport(userPresets.presets, history.entries), null, 2))
+  const importData = (text: string) => {
+    const result = parseExport(text)
+    if (!result.ok) return result.error
+    userPresets.saveMany(result.presets)
+    history.importMany(result.history)
+    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+    const skipped = result.skipped.presets + result.skipped.history
+    return (
+      `Imported ${plural(result.presets.length, 'preset')} and ${plural(result.history.length, 'session')}.` +
+      (skipped > 0 ? ` Skipped ${plural(skipped, 'item')} that couldn't be read.` : '')
+    )
+  }
+
+  if (screen.name === 'settings') {
+    return (
+      <SettingsScreen
+        settings={settings}
+        onSettings={updateSettings}
+        onExport={exportData}
+        onImport={importData}
+        onBack={home}
+      />
+    )
+  }
   if (screen.name === 'history') {
     return <History entries={history.entries} onRemove={history.remove} onBack={home} />
   }
@@ -123,26 +152,10 @@ export function App() {
       <Home
         builtins={builtinPresets}
         userPresets={userPresets.presets}
-        settings={settings}
-        onSettings={updateSettings}
         onStart={start}
+        onSettings={() => setScreen({ name: 'settings' })}
         lastHolds={lastHoldsByPreset(history.entries)}
         onHistory={() => setScreen({ name: 'history' })}
-        onExport={() =>
-          downloadText(exportFilename(), JSON.stringify(buildExport(userPresets.presets, history.entries), null, 2))
-        }
-        onImport={(text) => {
-          const result = parseExport(text)
-          if (!result.ok) return result.error
-          userPresets.saveMany(result.presets)
-          history.importMany(result.history)
-          const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-          const skipped = result.skipped.presets + result.skipped.history
-          return (
-            `Imported ${plural(result.presets.length, 'preset')} and ${plural(result.history.length, 'session')}.` +
-            (skipped > 0 ? ` Skipped ${plural(skipped, 'item')} that couldn't be read.` : '')
-          )
-        }}
         onNew={() => setScreen({ name: 'editor', initial: blankPreset(), isNew: true })}
         onEdit={(p) => setScreen({ name: 'editor', initial: p, isNew: false })}
         onDuplicate={(p) =>

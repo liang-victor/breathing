@@ -32,7 +32,7 @@ export function Session({ preset, settings, onSettings, onDone }: Props) {
     keepRunningWhenHidden: pip !== null,
   })
   const { playNow } = useCues(state, settings.sound)
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useReducedMotion(settings.motion)
   const paused = isPaused(state)
   const inPhase = state.status === 'running' || state.status === 'paused'
   const view = useMemo(

@@ -47,8 +47,24 @@
   --track: #262b30;
 }
 
+/* High contrast: chosen in Settings, or from the OS when the theme is left on System. */
+:root[data-theme='contrast'] {
+  color-scheme: light;
+  --bg: #fff;
+  --surface: #fff;
+  --text: #000;
+  --muted: #1a1a1a;
+  --border: #000;
+  --accent: #0050a0;
+  --inhale: #0072b2;
+  --exhale: #d55e00;
+  --hold-full: #8a3f9e;
+  --hold-empty: #4d4d4d;
+  --track: #d0d0d0;
+}
+
 @media (prefers-contrast: more) {
-  :root {
+  :root:not([data-theme]) {
     --text: #000;
     --muted: #222;
     --border: #000;
@@ -325,12 +341,14 @@ button.primary {
   margin-top: 16px;
 }
 
+/* Reduced motion: from the OS unless Settings says Smooth, or forced by Settings. */
 @media (prefers-reduced-motion: reduce) {
-  .circle,
-  .bar,
-  .session-controls {
+  :root:not([data-motion='full']) :is(.circle, .bar, .session-controls, .full-bar-fill) {
     transition: none;
   }
+}
+:root[data-motion='reduce'] :is(.circle, .bar, .session-controls, .full-bar-fill) {
+  transition: none;
 }
 
 /* Sound settings */
@@ -482,11 +500,6 @@ button.primary {
 .session.full-bar .big-number,
 .session.full-bar .hint {
   text-shadow: 0 0 12px var(--track);
-}
-@media (prefers-reduced-motion: reduce) {
-  .full-bar-fill {
-    transition: none;
-  }
 }
 
 /* ---------- Home lists ---------- */
@@ -780,4 +793,31 @@ button.danger {
 .data-message {
   margin: 12px 0 0;
   color: var(--text);
+}
+
+/* ---------- Settings ---------- */
+.home-nav {
+  display: flex;
+  gap: 8px;
+}
+.settings .sound-settings {
+  display: grid;
+  gap: 14px;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+.setting-label {
+  color: var(--text);
+}
+.setting-note {
+  margin: -6px 0 0;
+  font-size: 0.85em;
+}
+.settings .cue-toggles {
+  margin-top: 0;
 }
