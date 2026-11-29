@@ -427,3 +427,64 @@ button.primary {
   gap: 10px;
   justify-content: center;
 }
+
+/* ---------- Floating (PiP) window ---------- */
+.session.pip .session-top {
+  position: relative;
+}
+/* Back sits in the corner, out of the way, and fades with the other controls. */
+.session.pip .pip-controls {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 0;
+}
+.session.pip .pip-controls button {
+  padding: 0.25em 0.75em;
+  font-size: 0.85em;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+}
+.session.pip .session-main {
+  padding-bottom: 12px;
+}
+
+/* Bar style in the floating window: the whole window is the bar, labels in the middle. */
+.session.full-bar {
+  background: var(--track);
+}
+.full-bar-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--phase-color);
+  transition: background-color 600ms ease;
+}
+.session.full-bar .session-top,
+.session.full-bar .session-main {
+  position: relative; /* above the fill */
+}
+.session.full-bar .session-top {
+  color: var(--text);
+  opacity: 0.75;
+}
+.session.full-bar .session-main {
+  justify-content: center;
+  gap: 2px;
+}
+.session.full-bar .phase-label {
+  font-size: 1.4em;
+}
+.session.full-bar .big-number {
+  font-size: 2.6em;
+}
+.session.full-bar .phase-label,
+.session.full-bar .big-number,
+.session.full-bar .hint {
+  text-shadow: 0 0 12px var(--track);
+}
+@media (prefers-reduced-motion: reduce) {
+  .full-bar-fill {
+    transition: none;
+  }
+}

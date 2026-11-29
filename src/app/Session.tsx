@@ -200,10 +200,10 @@ export function Session({ preset, settings, onSettings, onDone }: Props) {
           <SessionView
             view={view}
             indicator={settings.indicator}
+            variant="pip"
             compact
             controlsVisible={controlsVisible}
             canRestart={inPhase}
-            pipLabel="Back"
             controls={{ ...controls, togglePip: closePip }}
           />,
           pip.win.document.body,
@@ -216,6 +216,7 @@ export function Session({ preset, settings, onSettings, onDone }: Props) {
     <SessionView
       view={view}
       indicator={settings.indicator}
+      variant="page"
       compact={settings.compact}
       controlsVisible={controlsVisible}
       canRestart={inPhase}
