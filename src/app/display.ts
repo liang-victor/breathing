@@ -8,11 +8,12 @@ export const phaseLabel: Record<PhaseKind, string> = {
   holdEmpty: 'Hold empty',
 }
 
-export const phaseColor: Record<PhaseKind, string> = {
-  inhale: 'var(--inhale)',
-  exhale: 'var(--exhale)',
-  holdFull: 'var(--hold-full)',
-  holdEmpty: 'var(--hold-empty)',
+/** CSS custom property holding each phase's colour. */
+export const phaseColorToken: Record<PhaseKind, string> = {
+  inhale: '--inhale',
+  exhale: '--exhale',
+  holdFull: '--hold-full',
+  holdEmpty: '--hold-empty',
 }
 
 /** m:ss */
@@ -64,4 +65,44 @@ export function bigNumber(state: SessionState) {
   const duration = phase.elapsed + phase.remaining
   if (breath && breath.of >= 10 && duration <= 3000) return `${breath.number} / ${breath.of}`
   return String(Math.max(1, Math.ceil(phase.remaining / 1000)))
+}
+
+export interface SessionViewModel {
+  /** e.g. "Wim Hof" when the preset has several sections. */
+  sectionText: string | null
+  /** e.g. "Round 2 / 3". */
+  roundText: string | null
+  label: string
+  /** Empty when the countdown is hidden. */
+  number: string
+  /** 0..1 */
+  level: number
+  colorToken: string
+  paused: boolean
+  /** Waiting for the user to end an open-ended hold. */
+  awaitingTap: boolean
+}
+
+/** Everything a session view shows, shared by the page, the PiP window and the video-PiP canvas. */
+export function sessionViewModel(
+  state: SessionState,
+  opts: { showCountdown: boolean; reducedMotion: boolean },
+): SessionViewModel {
+  const inPhase = state.status === 'running' || state.status === 'paused'
+  const paused = state.status === 'paused' || (state.status === 'leadIn' && state.paused)
+  const openHold = inPhase && state.phase.remaining === null
+  const number = bigNumber(state)
+  const isBreathCounter = number.includes('/')
+  const showNumber = opts.showCountdown || isBreathCounter || openHold || state.status === 'leadIn'
+  return {
+    sectionText:
+      inPhase && state.section.count > 1 ? (state.section.name ?? `Section ${state.section.number}`) : null,
+    roundText: inPhase ? `Round ${state.round.number} / ${state.round.count}` : null,
+    label: state.status === 'leadIn' ? 'Get ready' : inPhase ? phaseLabel[state.phase.kind] : '',
+    number: showNumber ? number : '',
+    level: indicatorLevel(state, opts.reducedMotion),
+    colorToken: inPhase ? phaseColorToken[state.phase.kind] : '--hold-empty',
+    paused,
+    awaitingTap: openHold && !paused,
+  }
 }

@@ -15,11 +15,22 @@ export function isPaused(s: SessionState) {
   return s.status === 'paused' || (s.status === 'leadIn' && s.paused)
 }
 
+export interface SessionHost {
+  /** Window whose animation frames drive the clock (the Document PiP window when open). */
+  frameWindow: Window | null
+  /** Also tick from a worker, so the clock keeps moving while the page is hidden. */
+  backgroundTicks: boolean
+  /** PiP is open: don't auto-pause when the page is hidden. */
+  keepRunningWhenHidden: boolean
+}
+
+const defaultHost: SessionHost = { frameWindow: null, backgroundTicks: false, keepRunningWhenHidden: false }
+
 /**
  * Runs a session: records user events, re-derives state every animation frame,
- * holds a screen wake lock, and auto-pauses when the page is hidden (ADR 6).
+ * holds a screen wake lock, and auto-pauses when the page is hidden (ADR 6) unless PiP is open.
  */
-export function useSession(preset: Preset) {
+export function useSession(preset: Preset, host: SessionHost = defaultHost) {
   const [events, setEvents] = useState<SessionEvent[]>(() => [{ type: 'start', at: clock() }])
   const [now, setNow] = useState(clock)
   const state = useMemo(() => sessionState(preset, events, now), [preset, events, now])
@@ -30,21 +41,37 @@ export function useSession(preset: Preset) {
   }, [])
 
   // Animation-frame clock while the session is active.
+  const { frameWindow, backgroundTicks, keepRunningWhenHidden } = host
   useEffect(() => {
     if (!active) return
-    let frame = requestAnimationFrame(function tick() {
+    const win = frameWindow ?? window
+    let frame = win.requestAnimationFrame(function tick() {
       setNow(clock())
-      frame = requestAnimationFrame(tick)
+      frame = win.requestAnimationFrame(tick)
     })
-    return () => cancelAnimationFrame(frame)
-  }, [active])
+    return () => win.cancelAnimationFrame(frame)
+  }, [active, frameWindow])
 
-  // Auto-pause when the page is hidden. (PiP will be an exception once it exists.)
+  // Worker ticks keep things moving while the page is hidden (animation frames stop then).
+  useEffect(() => {
+    if (!active || !backgroundTicks) return
+    const worker = new Worker(new URL('../pip/ticker.worker.ts', import.meta.url), { type: 'module' })
+    worker.onmessage = () => {
+      if (document.visibilityState === 'hidden') setNow(clock())
+    }
+    worker.postMessage({ run: true, intervalMs: 50 })
+    return () => worker.terminate()
+  }, [active, backgroundTicks])
+
+  // Auto-pause when the page is hidden, unless the session is showing in PiP.
   const stateRef = useRef(state)
   stateRef.current = state
+  const keepRunningRef = useRef(keepRunningWhenHidden)
+  keepRunningRef.current = keepRunningWhenHidden
   useEffect(() => {
     const onVisibility = () => {
       const s = stateRef.current
+      if (keepRunningRef.current) return
       if (document.visibilityState === 'hidden' && isActive(s) && !isPaused(s)) send('pause')
     }
     document.addEventListener('visibilitychange', onVisibility)

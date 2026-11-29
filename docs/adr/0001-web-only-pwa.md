@@ -18,3 +18,8 @@ No desktop companion app (Electron/Tauri) for now.
 - Covers most "overlay while working" needs without installation.
 - The indicator needs a canvas renderer as well as the DOM one (for video PiP).
 - If Document PiP proves insufficient, revisit a Tauri overlay.
+
+## Implementation notes (2026-11-29)
+- Firefox has no script-triggered PiP API at all (only its own video overlay toggle), so the Float button is hidden there; Compact mode is the fallback.
+- While PiP is open the page is usually hidden, so animation frames stop and timers are throttled. A dedicated worker ticks the clock (and redraws the video-PiP canvas) every 50 ms instead; Document PiP also uses the PiP window's own animation frames.
+- The session does not auto-pause while PiP is open (see ADR 6).

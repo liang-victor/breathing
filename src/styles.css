@@ -371,3 +371,59 @@ button.primary {
 .cue-toggles input {
   accent-color: var(--accent);
 }
+
+/* Compact mode: a small layout for a narrow browser window or the PiP window. */
+.session.compact .session-top {
+  padding-top: 8px;
+  min-height: 1.6em;
+  font-size: 0.85em;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.session.compact .session-main {
+  gap: 8px;
+}
+.session.compact .circle-wrap {
+  width: min(42vmin, 180px);
+}
+.session.compact .bar-wrap {
+  width: min(16vmin, 60px);
+  height: min(40vmin, 160px);
+  border-radius: 12px;
+}
+.session.compact .phase-label {
+  font-size: 1.1em;
+}
+.session.compact .big-number {
+  font-size: 2em;
+}
+.session.compact .hint {
+  font-size: 0.8em;
+  min-height: 1.2em;
+}
+.session.compact .session-controls {
+  gap: 6px;
+  padding: 8px 8px 10px;
+  font-size: 0.85em;
+}
+.session.compact .session-controls button {
+  padding: 0.35em 0.8em;
+}
+
+/* Shown on the page while the session lives in the floating window. */
+.pip-placeholder {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 16px;
+  text-align: center;
+  color: var(--muted);
+  padding: 16px;
+}
+.pip-placeholder > div {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}

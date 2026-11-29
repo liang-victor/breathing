@@ -15,6 +15,8 @@ export interface SoundSettings {
 export interface Settings {
   indicator: IndicatorStyle
   showCountdown: boolean
+  /** Small session layout, for a narrow browser window. */
+  compact: boolean
   safetyNoticeSeen: boolean
   sound: SoundSettings
 }
@@ -22,6 +24,7 @@ export interface Settings {
 const defaults: Settings = {
   indicator: 'circle',
   showCountdown: true,
+  compact: false,
   safetyNoticeSeen: false,
   sound: { muted: false, volume: 0.6, cues: { inhale: true, exhale: true, holdStart: true, holdEnd: true }, tick: false },
 }

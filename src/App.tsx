@@ -37,7 +37,7 @@ export function App() {
   )
 
   if (screen.name === 'session') {
-    return <Session key={screen.runId} preset={screen.preset} settings={settings} onDone={finish} />
+    return <Session key={screen.runId} preset={screen.preset} settings={settings} onSettings={updateSettings} onDone={finish} />
   }
   if (screen.name === 'summary') {
     return (
