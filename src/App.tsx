@@ -11,10 +11,13 @@ import { useSettings } from './app/settings'
 import { cuePlayer } from './audio/cues'
 import { Editor } from './editor/Editor'
 import { newPresetId, useUserPresets } from './presets/store'
+import { History } from './history/History'
+import { lastHoldsByPreset, useHistory } from './history/store'
 
 type Screen =
   | { name: 'home'; pendingSafety?: Preset }
   | { name: 'session'; preset: Preset; runId: number }
+  | { name: 'history' }
   | { name: 'summary'; preset: Preset; holdLog: HoldLogEntry[]; endedEarly: boolean }
   | { name: 'editor'; initial: Preset; isNew: boolean }
 
@@ -38,6 +41,7 @@ export function App() {
   const [settings, updateSettings] = useSettings()
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
   const userPresets = useUserPresets()
+  const history = useHistory()
   const home = () => setScreen({ name: 'home' })
 
   const begin = (preset: Preset) => {
@@ -49,16 +53,36 @@ export function App() {
     else begin(preset)
   }
 
-  const preset = screen.name === 'session' ? screen.preset : null
+  const run = screen.name === 'session' ? screen : null
+  const { record } = history
   const finish = useCallback(
     (result: { holdLog: HoldLogEntry[]; endedEarly: boolean }) => {
-      if (preset) setScreen({ name: 'summary', preset, ...result })
+      if (!run) return
+      const endedAt = Date.now()
+      // Skip sessions abandoned within a few seconds with nothing to show.
+      const trivial = result.endedEarly && result.holdLog.length === 0 && endedAt - run.runId < 10_000
+      if (!trivial) {
+        // Keyed by the run, so a repeated call can't log the session twice.
+        record({
+          id: String(run.runId),
+          presetId: run.preset.id,
+          presetName: run.preset.name,
+          startedAt: run.runId,
+          endedAt,
+          endedEarly: result.endedEarly,
+          holds: result.holdLog,
+        })
+      }
+      setScreen({ name: 'summary', preset: run.preset, ...result })
     },
-    [preset],
+    [run, record],
   )
 
   if (screen.name === 'session') {
     return <Session key={screen.runId} preset={screen.preset} settings={settings} onSettings={updateSettings} onDone={finish} />
+  }
+  if (screen.name === 'history') {
+    return <History entries={history.entries} onRemove={history.remove} onBack={home} />
   }
   if (screen.name === 'editor') {
     const existing = !screen.isNew
@@ -100,6 +124,8 @@ export function App() {
         settings={settings}
         onSettings={updateSettings}
         onStart={start}
+        lastHolds={lastHoldsByPreset(history.entries)}
+        onHistory={() => setScreen({ name: 'history' })}
         onNew={() => setScreen({ name: 'editor', initial: blankPreset(), isNew: true })}
         onEdit={(p) => setScreen({ name: 'editor', initial: p, isNew: false })}
         onDuplicate={(p) =>

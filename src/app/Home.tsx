@@ -1,6 +1,7 @@
 import type { Preset } from '../engine/preset'
+import type { HoldLogEntry } from '../engine/session'
 import { estimateDuration } from '../engine/estimate'
-import { formatEstimate } from './display'
+import { formatClock, formatEstimate } from './display'
 import type { Settings, SoundSettings } from './settings'
 import { cuePlayer, type CueName } from '../audio/cues'
 
@@ -20,10 +21,14 @@ interface Props {
   onEdit: (preset: Preset) => void
   onDuplicate: (preset: Preset) => void
   onNew: () => void
+  onHistory: () => void
+  /** Hold times from each preset's most recent session. */
+  lastHolds: Map<string, HoldLogEntry[]>
 }
 
 function PresetList(props: {
   presets: Preset[]
+  lastHolds: Map<string, HoldLogEntry[]>
   onStart: (p: Preset) => void
   secondary: { label: string; onClick: (p: Preset) => void }
 }) {
@@ -31,11 +36,15 @@ function PresetList(props: {
     <ul className="preset-list">
       {props.presets.map((p) => {
         const { fixedMs, openHolds } = estimateDuration(p)
+        const last = props.lastHolds.get(p.id)
         return (
           <li key={p.id} className="preset">
             <div className="info">
               <div className="name">{p.name}</div>
-              <div className="duration">{formatEstimate(fixedMs, openHolds)}</div>
+              <div className="duration">
+                {formatEstimate(fixedMs, openHolds)}
+                {last && <span className="last-holds"> · last: {last.map((h) => formatClock(h.ms)).join(', ')}</span>}
+              </div>
             </div>
             <button onClick={() => props.secondary.onClick(p)} aria-label={`${props.secondary.label} ${p.name}`}>
               {props.secondary.label}
@@ -50,7 +59,8 @@ function PresetList(props: {
   )
 }
 
-export function Home({ builtins, userPresets, settings, onSettings, onStart, onEdit, onDuplicate, onNew }: Props) {
+export function Home(props: Props) {
+  const { builtins, userPresets, settings, onSettings, onStart, onEdit, onDuplicate, onNew, onHistory, lastHolds } = props
   const sound = settings.sound
   const setSound = (patch: Partial<SoundSettings>) => onSettings({ sound: { ...sound, ...patch } })
   const preview = (cue: CueName) => {
@@ -59,14 +69,17 @@ export function Home({ builtins, userPresets, settings, onSettings, onStart, onE
   }
   return (
     <main className="home">
-      <h1>Breathing</h1>
+      <div className="home-head">
+        <h1>Breathing</h1>
+        <button onClick={onHistory}>History</button>
+      </div>
       <p className="subtitle">Pick a pattern and follow the circle.</p>
       <div className="list-head">
         <h2>Your presets</h2>
         <button onClick={onNew}>New preset</button>
       </div>
       {userPresets.length > 0 ? (
-        <PresetList presets={userPresets} onStart={onStart} secondary={{ label: 'Edit', onClick: onEdit }} />
+        <PresetList presets={userPresets} lastHolds={lastHolds} onStart={onStart} secondary={{ label: 'Edit', onClick: onEdit }} />
       ) : (
         <p className="empty">None yet. Make a new one, or copy a built-in below to change it.</p>
       )}
@@ -74,7 +87,7 @@ export function Home({ builtins, userPresets, settings, onSettings, onStart, onE
       <div className="list-head">
         <h2>Built-in</h2>
       </div>
-      <PresetList presets={builtins} onStart={onStart} secondary={{ label: 'Copy', onClick: onDuplicate }} />
+      <PresetList presets={builtins} lastHolds={lastHolds} onStart={onStart} secondary={{ label: 'Copy', onClick: onDuplicate }} />
 
       <div className="settings-row">
         <span>Indicator</span>

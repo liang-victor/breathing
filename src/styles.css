@@ -698,3 +698,76 @@ button.danger {
   color: var(--exhale);
   border-color: var(--exhale);
 }
+
+/* ---------- History ---------- */
+.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.last-holds {
+  color: var(--muted);
+}
+.history {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 16px 48px;
+}
+.history .editor-header h1 {
+  font-size: 1.1em;
+  font-weight: 600;
+  margin: 0;
+}
+.history .editor-header span {
+  width: 4em; /* balances the Back button so the title stays centred */
+}
+.history-day {
+  font-size: 0.9em;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 24px 0 8px;
+}
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.history-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.history-main {
+  flex: 1;
+  min-width: 0;
+}
+.history-entry .name {
+  font-weight: 600;
+}
+.history-meta {
+  color: var(--muted);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+.history-holds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.history-entry button {
+  padding: 0.25em 0.6em;
+  flex-shrink: 0;
+}
+.footnote {
+  margin-top: 16px;
+  font-size: 0.85em;
+}
