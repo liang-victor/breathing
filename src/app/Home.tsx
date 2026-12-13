@@ -1,5 +1,6 @@
 import type { Preset } from '../engine/preset'
 import type { HoldLogEntry } from '../engine/session'
+import { builtinNotes } from '../presets/builtins'
 import { estimateDuration } from '../engine/estimate'
 import { formatClock, formatEstimate } from './display'
 
@@ -42,6 +43,7 @@ function PresetList(props: {
             <button className="primary" onClick={() => props.onStart(p)}>
               Start
             </button>
+            {builtinNotes[p.id] && <p className="preset-note">{builtinNotes[p.id]}</p>}
           </li>
         )
       })}
@@ -60,7 +62,7 @@ export function Home(props: Props) {
           <button onClick={onSettings}>Settings</button>
         </div>
       </div>
-      <p className="subtitle">Pick a pattern and follow the circle.</p>
+      <p className="subtitle">Pick a pattern and follow along.</p>
       <div className="list-head">
         <h2>Your presets</h2>
         <button onClick={onNew}>New preset</button>

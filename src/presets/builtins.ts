@@ -1,4 +1,4 @@
-import type { Phase, PhaseKind, Preset, Ramp, Step } from '../engine/preset'
+import type { Phase, PhaseKind, Preset, Ramp, Section, Step } from '../engine/preset'
 
 const fixed = (kind: PhaseKind, seconds: number, ramp?: Ramp): Phase => ({
   kind,
@@ -11,25 +11,78 @@ const open = (kind: PhaseKind, safetyCapSeconds: number): Phase => ({
 const phase = (p: Phase): Step => ({ type: 'phase', phase: p })
 const cycle = (repeat: number, ...phases: Phase[]): Step => ({ type: 'cycle', repeat, phases })
 
-export const box: Preset = {
+// The Buteyko presets follow timings published by Buteyko Clinic International (buteykoclinic.com)
+// and The Buteyko Method (thebuteykomethod.com). Where they give no breathing pace, the pace is ours.
+
+/** A normal resting pace, used to settle before a hold and to rest between exercises. */
+const easyBreaths = (repeat: number) => cycle(repeat, fixed('inhale', 2), fixed('exhale', 3))
+
+/** 30 s of easy breathing, then one hold after exhaling until the first urge to breathe. */
+export const controlPause: Preset = {
   version: 1,
-  id: 'builtin:box',
-  name: 'Box breathing',
+  id: 'builtin:control-pause',
+  name: 'Control pause check',
+  leadInSeconds: 3,
+  sections: [{ rounds: 1, steps: [easyBreaths(6), phase(open('holdEmpty', 120))] }],
+}
+
+/** A 3 s hold after exhaling, every 15 s, for 5 minutes. */
+export const manySmallHolds: Preset = {
+  version: 1,
+  id: 'builtin:many-small-holds',
+  name: 'Many small breath holds',
   leadInSeconds: 3,
   sections: [
-    {
-      rounds: 10,
-      steps: [fixed('inhale', 4), fixed('holdFull', 4), fixed('exhale', 4), fixed('holdEmpty', 4)].map(phase),
-    },
+    { rounds: 20, steps: [cycle(3, fixed('inhale', 2), fixed('exhale', 2)), phase(fixed('holdEmpty', 3))] },
   ],
 }
 
-export const fourSevenEight: Preset = {
+/** Six breaths a minute for 4 minutes; each round is one minute. */
+export const breatheSlow: Preset = {
   version: 1,
-  id: 'builtin:4-7-8',
-  name: '4-7-8',
+  id: 'builtin:breathe-slow',
+  name: 'Breathe slow 4-6',
   leadInSeconds: 3,
-  sections: [{ rounds: 4, steps: [fixed('inhale', 4), fixed('holdFull', 7), fixed('exhale', 8)].map(phase) }],
+  sections: [{ rounds: 4, steps: [cycle(6, fixed('inhale', 4), fixed('exhale', 6))] }],
+}
+
+const lightBlock = (n: number): Section => ({
+  name: `Breathe light ${n} of 4`,
+  rounds: 4,
+  steps: [cycle(10, fixed('inhale', 3), fixed('exhale', 3))],
+})
+const rest = (breaths: number): Section => ({ name: 'Rest: breathe normally', rounds: 1, steps: [easyBreaths(breaths)] })
+
+/** Four 4-minute blocks of reduced breathing, with a control pause before and after. */
+export const breatheLight: Preset = {
+  version: 1,
+  id: 'builtin:breathe-light',
+  name: 'Breathe light',
+  leadInSeconds: 3,
+  sections: [
+    { name: 'Control pause', rounds: 1, steps: [easyBreaths(6), phase(open('holdEmpty', 120))] },
+    lightBlock(1),
+    rest(12),
+    lightBlock(2),
+    rest(12),
+    lightBlock(3),
+    rest(12),
+    lightBlock(4),
+    rest(24),
+    { name: 'Control pause', rounds: 1, steps: [phase(open('holdEmpty', 120))] },
+  ],
+}
+
+/** Five holds after exhaling, held to a strong urge to breathe, a minute apart. */
+export const unblockNose: Preset = {
+  version: 1,
+  id: 'builtin:unblock-nose',
+  name: 'Unblock your nose',
+  leadInSeconds: 3,
+  sections: [
+    { name: 'Unblock', rounds: 5, steps: [easyBreaths(12), phase(open('holdEmpty', 90))] },
+    { name: 'Recover: breathe gently', rounds: 1, steps: [easyBreaths(12)] },
+  ],
 }
 
 /** Slow breathing where the exhale grows by 1 s each round (6 s → 20 s). */
@@ -64,22 +117,24 @@ export const wimHof: Preset = {
   ],
 }
 
-/** Control pause, a few minutes of slow relaxed breathing, then a second control pause. */
-export const buteyko: Preset = {
-  version: 1,
-  id: 'builtin:buteyko',
-  name: 'Buteyko',
-  leadInSeconds: 3,
-  sections: [
-    {
-      rounds: 1,
-      steps: [
-        phase(open('holdEmpty', 120)),
-        cycle(26, fixed('inhale', 3), fixed('exhale', 4)),
-        phase(open('holdEmpty', 120)),
-      ],
-    },
-  ],
-}
+export const builtinPresets: Preset[] = [
+  controlPause,
+  manySmallHolds,
+  breatheSlow,
+  breatheLight,
+  unblockNose,
+  lengtheningExhale,
+  wimHof,
+]
 
-export const builtinPresets: Preset[] = [box, fourSevenEight, lengtheningExhale, wimHof, buteyko]
+/** How to do each built-in, shown under its name. Not part of the preset, so copies don't carry it. */
+export const builtinNotes: Record<string, string> = {
+  [controlPause.id]: 'Your progress measure. After a normal exhale, hold, and tap at the first urge to breathe.',
+  [manySmallHolds.id]: 'Calming. Pinch your nose during each short hold, then breathe normally through it.',
+  [breatheSlow.id]: 'Quiet nose breathing, six breaths a minute. If it strains, copy it and shorten the counts.',
+  [breatheLight.id]: 'Take a little less air than you want, for a mild air hunger. Ease off if dizzy or tense.',
+  [unblockNose.id]:
+    'Hold after exhaling, nod gently, let go at a strong urge. Skip if pregnant, over 60, or you have heart, blood pressure, epilepsy, migraine or panic problems.',
+  [lengtheningExhale.id]: 'The exhale grows by a second each round, from 6 s to 20 s.',
+  [wimHof.id]: '30 fast breaths, then a long hold. Energising rather than calming.',
+}

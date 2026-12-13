@@ -35,7 +35,9 @@ export function hasFastBreathing(preset: Preset) {
       (step) =>
         step.type === 'cycle' &&
         step.repeat >= 10 &&
-        step.phases.every((p) => p.length.type === 'fixed' && p.length.seconds <= 3),
+        // A whole breath in under 4 s is over 15 a minute; slower paced breathing doesn't count.
+        step.phases.every((p) => p.length.type === 'fixed') &&
+        step.phases.reduce((sum, p) => sum + (p.length.type === 'fixed' ? p.length.seconds : 0), 0) < 4,
     ),
   )
 }

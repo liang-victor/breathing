@@ -20,8 +20,8 @@ A guided breathwork tool with clear visual and audio cues, usable while working 
 - **Lead-in** — a "get ready" countdown before the first Round (default 3 s, can be turned off). Its Start tap also unlocks audio.
 - **Pause** — freezes the Session mid-Phase; resume continues exactly where it stopped.
 - **Restart round** — jumps to the start of the current Round, keeping that Round's ramped durations.
-- **Indicator** — the main visual. v1 styles: **Circle** (default; expands on inhale, shrinks on exhale) and **Bar** (fills/empties).
-- **Preset** — a named, saved Session *structure* only (Sections, Rounds, Steps, Ramping, Safety caps, Lead-in). Everything else is an app-wide **Setting**. **Built-in presets** (Box 4-4-4-4, 4-7-8, Wim Hof, Buteyko) are read-only; duplicate to edit.
+- **Indicator** — the main visual. v1 styles: **Bar** (default; fills on inhale, empties on exhale) and **Circle** (expands/shrinks).
+- **Preset** — a named, saved Session *structure* only (Sections, Rounds, Steps, Ramping, Safety caps, Lead-in). Everything else is an app-wide **Setting**. **Built-in presets** (Control pause check, Many small breath holds, Breathe slow 4-6, Breathe light, Unblock your nose, Lengthening exhale, Wim Hof) are read-only, each with a short how-to on Home; duplicate to edit.
 - **Safety cap** — max length of an Open-ended phase (default 3 min, set per phase). Reaching it plays a soft chime and the Session moves on.
 - **Hold log** — the recorded length of every Open-ended phase, kept on the device, shown in the post-session **Summary** and a simple **History**; included in JSON export.
 - **Breath counter** — replaces the Countdown during fast Cycles (many repeats of short <~3 s phases): "17 / 30".

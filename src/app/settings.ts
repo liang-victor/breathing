@@ -34,7 +34,7 @@ const defaults: Settings = {
   theme: 'system',
   textSize: 'medium',
   motion: 'system',
-  indicator: 'circle',
+  indicator: 'bar',
   showCountdown: true,
   compact: false,
   safetyNoticeSeen: false,

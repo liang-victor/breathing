@@ -59,8 +59,8 @@ export function SettingsScreen({ settings, onSettings, onExport, onImport, onBac
           label="Indicator"
           value={settings.indicator}
           options={[
-            ['circle', 'Circle'],
             ['bar', 'Bar'],
+            ['circle', 'Circle'],
           ]}
           onChange={(indicator) => onSettings({ indicator })}
         />
@@ -168,7 +168,7 @@ export function SettingsScreen({ settings, onSettings, onExport, onImport, onBac
           ]}
           onChange={(motion) => onSettings({ motion })}
         />
-        <p className="setting-note">Reduced motion moves the circle or bar once a second instead of continuously.</p>
+        <p className="setting-note">Reduced motion moves the bar or circle once a second instead of continuously.</p>
       </fieldset>
 
       <DataTransfer onExport={onExport} onImport={onImport} />
